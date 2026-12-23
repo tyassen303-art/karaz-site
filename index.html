@@ -130,8 +130,12 @@ shop();draw();
 (()=>{const b=document.getElementById('inst'),h=document.getElementById('insth'),u=navigator.userAgent;let ev;
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){b.remove();return}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+if(location.search.includes('install'))addEventListener('load',()=>{b.scrollIntoView({block:'center'});h.textContent='دوس زر التحميل حتى يتنصب التطبيق 👆';h.hidden=false});
 addEventListener('appinstalled',()=>{b.remove();h.remove()});
-b.onclick=async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;return}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+b.onclick=async()=>{if(!ev&&'onbeforeinstallprompt' in window&&!/Instagram|FBAN|FBAV/.test(u)){h.textContent='لحظة...';h.hidden=false;for(let i=0;i<16&&!ev;i++)await new Promise(r=>setTimeout(r,250));h.hidden=true}
+if(ev){ev.prompt();await ev.userChoice;ev=null;return}
+if(/Android/.test(u)&&/Instagram|FBAN|FBAV/.test(u))location.href='intent://'+location.host+'/?install=1#Intent;scheme=https;package=com.android.chrome;end';
 h.textContent=/Instagram|FBAN|FBAV/.test(u)?'دوس ⋮ فوك واختار «فتح في المتصفح»، وبعدين دوس زر التحميل':/iPhone|iPad/.test(u)?'افتح الرابط بـ Safari، دوس زر المشاركة، وبعدين «إضافة إلى الشاشة الرئيسية»':/SamsungBrowser/.test(u)?'دوس ☰ جوّه، وبعدين «إضافة الصفحة إلى» ← «الشاشة الرئيسية»':'دوس ⋮ فوك، وبعدين «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»';
 h.hidden=false}})();
 </script>
